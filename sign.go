@@ -79,10 +79,14 @@ func Sign(msg []byte, cert *x509.Certificate, key crypto.Signer, opts SignOption
 		return nil, err
 	}
 
+	certs := make([]*x509.Certificate, 0, 1+len(opts.Certificates))
+	certs = append(certs, cert)
+	certs = append(certs, opts.Certificates...)
+
 	sigDER, err := cms.Sign(signedEntity, cert, key, cms.SignOptions{
 		Hash:         hashAlg,
 		Detached:     !opts.Opaque,
-		Certificates: opts.Certificates,
+		Certificates: certs,
 		Attributes:   attrs,
 	})
 	if err != nil {
